@@ -436,6 +436,12 @@ int FmRadioController ::Pwr_Up(int freq)
                 return FM_FAILURE;
             }
 
+            ret = FmIoctlsInterface::set_control(fd_driver,
+                    V4L2_CID_PRV_ENABLE_SLIMBUS, 1);
+            if (ret != FM_SUCCESS) {
+                ALOGE("Enable slimbus failed\n");
+            }
+
             pthread_mutex_lock(&mutex_turn_on_cond);
             ts = set_time_out(READY_EVENT_TIMEOUT);
             ret = FmIoctlsInterface::set_control(fd_driver, V4L2_CID_PRV_STATE, FM_RX);
@@ -613,6 +619,8 @@ int FmRadioController ::Pwr_Down()
         if (cur_fm_state != FM_OFF) {
             Stop_Scan_Seek();
             set_fm_state(FM_OFF_IN_PROGRESS);
+            FmIoctlsInterface::set_control(fd_driver,
+                    V4L2_CID_PRV_ENABLE_SLIMBUS, 0);
             FmIoctlsInterface::set_control(fd_driver, V4L2_CID_PRV_STATE, FM_DEV_NONE);
         }
         s_controller = nullptr;
